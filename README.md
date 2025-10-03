@@ -220,11 +220,22 @@ tweaker resources -d app --cpu-request="500m" --memory-request="512Mi" --overrid
 
 ## Kubeconfig Configuration
 
-The CLI looks for Kubernetes configuration in the following order:
+**REQUIRED**: The CLI requires explicit Kubernetes configuration for CI/CD compatibility.
 
-1. File specified with `-k/--kubeconfig`
-2. In-cluster configuration (if running inside a pod)
-3. `~/.kube/config` (default location)
+Configuration is resolved in the following priority order:
+
+1. **`-k/--kubeconfig` flag** (highest priority)
+   ```bash
+   tweaker env -k /path/to/kubeconfig -d my-app -e "VAR=value"
+   ```
+
+2. **`KUBECONFIG` environment variable**
+   ```bash
+   export KUBECONFIG=/path/to/kubeconfig
+   tweaker env -d my-app -e "VAR=value"
+   ```
+
+**Note**: Unlike kubectl, tweaker does NOT fall back to `~/.kube/config` or in-cluster config to ensure explicit configuration in CI/CD environments.
 
 ## Validations
 

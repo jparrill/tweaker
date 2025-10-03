@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
@@ -13,7 +12,6 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
-	"k8s.io/client-go/util/homedir"
 )
 
 type Client struct {
@@ -28,28 +26,26 @@ type ResourceSpec struct {
 }
 
 // NewClient creates a new Kubernetes client
+// Follows CI/CD approach: prioritize --kubeconfig flag, then KUBECONFIG env var
 func NewClient(kubeconfig string) (*Client, error) {
 	var config *rest.Config
 	var err error
 
-	if kubeconfig == "" {
-		// Try in-cluster config first
-		config, err = rest.InClusterConfig()
-		if err != nil {
-			// Fall back to KUBECONFIG env var or default location
-			if kubeconfigEnv := os.Getenv("KUBECONFIG"); kubeconfigEnv != "" {
-				kubeconfig = kubeconfigEnv
-			} else if home := homedir.HomeDir(); home != "" {
-				kubeconfig = filepath.Join(home, ".kube", "config")
-			}
-		}
-	}
-
-	if config == nil {
-		// Use kubeconfig file
+	// Priority 1: Use --kubeconfig flag if provided
+	if kubeconfig != "" {
 		config, err = clientcmd.BuildConfigFromFlags("", kubeconfig)
 		if err != nil {
-			return nil, fmt.Errorf("failed to build config: %w", err)
+			return nil, fmt.Errorf("failed to build config from kubeconfig flag '%s': %w", kubeconfig, err)
+		}
+	} else {
+		// Priority 2: Use KUBECONFIG environment variable
+		if kubeconfigEnv := os.Getenv("KUBECONFIG"); kubeconfigEnv != "" {
+			config, err = clientcmd.BuildConfigFromFlags("", kubeconfigEnv)
+			if err != nil {
+				return nil, fmt.Errorf("failed to build config from KUBECONFIG env var '%s': %w", kubeconfigEnv, err)
+			}
+		} else {
+			return nil, fmt.Errorf("kubeconfig must be provided via --kubeconfig flag or KUBECONFIG environment variable")
 		}
 	}
 
