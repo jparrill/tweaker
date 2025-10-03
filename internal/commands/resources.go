@@ -27,24 +27,34 @@ func NewResourcesCommand() *cobra.Command {
 		Use:   "resources",
 		Short: "Configure resource limits and requests for deployments",
 		Long: `Configure, override, or remove CPU and memory limits and requests for one or more deployments.
+
+BASIC USAGE:
+  tweaker resources -d <deployment> --cpu-limit="500m" --memory-limit="512Mi"
+
 If container name is not specified, resources will be applied to the first container.`,
-		Example: `  # Set limits and requests for one deployment
-  tweaker resources -d my-app --cpu-limit="500m" --memory-limit="512Mi" --cpu-request="100m" --memory-request="128Mi"
+		Example: `  # Basic: Set CPU and memory limits
+  tweaker resources -d my-app --cpu-limit="500m" --memory-limit="512Mi"
 
-  # Set only limits for multiple deployments
-  tweaker resources -d app1,app2 --cpu-limit="1" --memory-limit="1Gi"
+  # Set requests
+  tweaker resources -d my-app --cpu-request="100m" --memory-request="128Mi"
 
-  # Override existing resource limits (force update)
+  # Set both limits and requests
+  tweaker resources -d my-app --cpu-limit="1" --memory-limit="1Gi" --cpu-request="200m" --memory-request="256Mi"
+
+  # Multiple deployments
+  tweaker resources -d app1,app2 --cpu-limit="500m"
+
+  # Update existing resources (requires --override)
   tweaker resources -d my-app --cpu-limit="2" --override
 
-  # Remove specific resource limits and requests
+  # Remove resources
   tweaker resources -d my-app --cpu-limit --memory-limit --remove
 
-  # Apply to all containers in deployment
+  # Apply to all containers
   tweaker resources -d my-app --cpu-limit="500m" --all-containers
 
-  # Specify container name and namespace
-  tweaker resources -n production -d my-app -c worker --cpu-limit="2" --memory-limit="2Gi"`,
+  # Specific container and namespace
+  tweaker resources -n production -d my-app -c worker --cpu-limit="1"`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(deployments) == 0 {
 				return fmt.Errorf("at least one deployment must be specified")

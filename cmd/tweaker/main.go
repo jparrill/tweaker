@@ -18,7 +18,22 @@ var rootCmd = &cobra.Command{
 	Use:   "tweaker",
 	Short: "A CLI tool to modify Kubernetes deployments",
 	Long: `Tweaker is a CLI tool that allows you to modify Kubernetes deployments
-by adding environment variables and configuring resource limits and requests.`,
+by adding environment variables and configuring resource limits and requests.
+
+QUICK START:
+  tweaker env -d my-app -e "API_KEY=secret123"              # Add environment variable
+  tweaker resources -d my-app --cpu-limit="500m"           # Set resource limit`,
+	Example: `  # Environment variables
+  tweaker env -d my-app -e "API_KEY=secret123"
+  tweaker env -d my-app -e "DEBUG=true" --override
+
+  # Resource limits
+  tweaker resources -d my-app --cpu-limit="500m" --memory-limit="512Mi"
+  tweaker resources -d my-app --cpu-request="100m" --memory-request="128Mi"
+
+  # Multiple deployments
+  tweaker env -d app1,app2 -e "SHARED_CONFIG=value"
+  tweaker resources -d app1,app2 --cpu-limit="1"`,
 }
 
 func main() {

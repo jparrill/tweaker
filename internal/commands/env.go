@@ -24,25 +24,32 @@ func NewEnvCommand() *cobra.Command {
 		Use:   "env",
 		Short: "Add environment variables to deployments",
 		Long: `Add, modify, or remove environment variables in one or more deployments.
+
+BASIC USAGE:
+  tweaker env -d <deployment> -e "KEY=value"
+
 Environment variables should be specified in KEY=VALUE format for add/modify operations,
 or KEY format for remove operations.`,
-		Example: `  # Add single env var to one deployment
+		Example: `  # Basic: Add environment variable
   tweaker env -d my-app -e "API_KEY=secret123"
 
-  # Add multiple env vars to multiple deployments
-  tweaker env -d app1,app2 -e "API_KEY=secret123" -e "DEBUG=true"
+  # Multiple variables
+  tweaker env -d my-app -e "API_KEY=secret123" -e "DEBUG=true"
 
-  # Override existing env vars (force update)
+  # Multiple deployments
+  tweaker env -d app1,app2 -e "API_KEY=secret123"
+
+  # Update existing variable (requires --override)
   tweaker env -d my-app -e "API_KEY=newsecret" --override
 
-  # Remove env vars
+  # Remove variables
   tweaker env -d my-app -e "API_KEY" -e "DEBUG" --remove
 
-  # Apply to all containers in deployment
-  tweaker env -d my-app -e "SHARED_CONFIG=value" --all-containers
+  # Apply to all containers
+  tweaker env -d my-app -e "CONFIG=value" --all-containers
 
-  # Specify namespace and kubeconfig
-  tweaker env -n production -k ~/.kube/config -d my-app -e "ENV=prod"`,
+  # Different namespace
+  tweaker env -n production -d my-app -e "ENV=prod"`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(deployments) == 0 {
 				return fmt.Errorf("at least one deployment must be specified")

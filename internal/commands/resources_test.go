@@ -306,12 +306,14 @@ func TestResourcesCommandHelp(t *testing.T) {
 	// Help should be accessible
 	help := cmd.UsageString()
 	assert.Contains(t, help, "resources")
-	assert.Contains(t, help, "resource limits")
 	assert.Contains(t, help, "--deployment")
 	assert.Contains(t, help, "--cpu-limit")
 	assert.Contains(t, help, "--memory-limit")
 	assert.Contains(t, help, "--cpu-request")
 	assert.Contains(t, help, "--memory-request")
+
+	// Check long description separately
+	assert.Contains(t, cmd.Long, "Configure, override, or remove CPU and memory limits")
 	assert.Contains(t, help, "--override")
 	assert.Contains(t, help, "--remove")
 	assert.Contains(t, help, "--all-containers")
