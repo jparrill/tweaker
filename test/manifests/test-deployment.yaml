@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-app
+  namespace: default
+  labels:
+    app: test-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-app
+  template:
+    metadata:
+      labels:
+        app: test-app
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.21
+        ports:
+        - containerPort: 80
+        env:
+        - name: INITIAL_VAR
+          value: "initial-value"
+        resources:
+          limits:
+            cpu: "1"
+            memory: "1Gi"
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+      - name: sidecar
+        image: busybox:1.35
+        command: ["sleep", "3600"]
+        env:
+        - name: SIDECAR_VAR
+          value: "sidecar-value"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: multi-app
+  namespace: default
+  labels:
+    app: multi-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: multi-app
+  template:
+    metadata:
+      labels:
+        app: multi-app
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.21
+        ports:
+        - containerPort: 80
+      - name: api
+        image: busybox:1.35
+        command: ["sleep", "3600"]
+      - name: worker
+        image: busybox:1.35
+        command: ["sleep", "3600"]
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: test-namespace
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: namespaced-app
+  namespace: test-namespace
+  labels:
+    app: namespaced-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: namespaced-app
+  template:
+    metadata:
+      labels:
+        app: namespaced-app
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.21
+        ports:
+        - containerPort: 80
