@@ -133,17 +133,13 @@ cleanup-kind:
 	@echo "Removing Kind kubeconfig..."
 	rm -f test/integration/kind-kubeconfig.yaml
 
-# Run integration tests (requires Kind cluster)
+# Run integration tests (automatically sets up Kind cluster if needed)
 .PHONY: test-integration
 test-integration: build
 	@echo "Running integration tests..."
-	@if ! kubectl cluster-info --context kind-tweaker-test >/dev/null 2>&1; then \
-		echo "❌ Kind cluster 'tweaker-test' not found. Run 'make setup-kind' first."; \
-		exit 1; \
-	fi
-	@if [ ! -f "test/integration/kind-kubeconfig.yaml" ]; then \
-		echo "❌ Kind kubeconfig not found. Run 'make setup-kind' first."; \
-		exit 1; \
+	@if ! kubectl cluster-info --context kind-tweaker-test >/dev/null 2>&1 || [ ! -f "test/integration/kind-kubeconfig.yaml" ]; then \
+		echo "🔧 Kind cluster not ready. Setting up Kind cluster..."; \
+		$(MAKE) setup-kind; \
 	fi
 	INTEGRATION_KUBECONFIG="$$(pwd)/test/integration/kind-kubeconfig.yaml" go test -v -tags=integration ./test/integration/...
 	@echo "✓ Integration tests complete"
@@ -166,7 +162,7 @@ help:
 	@echo "  install        - Build and install globally"
 	@echo "  clean          - Clean build artifacts"
 	@echo "  test           - Run unit tests"
-	@echo "  test-integration - Run integration tests (requires Kind cluster)"
+	@echo "  test-integration - Run integration tests (automatically sets up Kind cluster)"
 	@echo "  test-all       - Run unit and integration tests"
 	@echo "  setup-kind     - Setup Kind cluster for integration testing"
 	@echo "  cleanup-kind   - Delete Kind cluster"
